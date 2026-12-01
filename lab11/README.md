@@ -18,6 +18,7 @@ int main() {
     return 0;
 }
 ```
+![rfhnbyrf](01.png)
 ```
 int bar(int);
 int foo(int x) {
@@ -31,7 +32,7 @@ int main() {
     return 0;
 }
 ```
-![rfhnbyrf](01.png)
+![rfhnbyrf](2.png)
 ### Задание 2 **(1)**
 
 *Функция* **dswap** *должна была обменивать значения своих параметров.* 
@@ -52,6 +53,27 @@ int main(void) {
    return 0;
 }
 ```
+* параметры x и y передаются по значению. В функцию dswap попадают копии значений из main функция меняет местами эти локальные копии, а исходные переменные x и y в main не изменxются
+* чтобы всё правильно работало нужно ппередавать параметры по ссылке
+* dswap(double x, double y) передавались значения переменных x и y из main, то есть их копии. Изменения внутри dswap не влияли как бы на оригинальные переменные
+* dswap(double& x, double& y) передаются ссылки  на исходные переменные x и y из main  . в этой функции переменные это почти др имена для тех же еременных
+```
+#include <iostream>
+void dswap(double& x, double& y) {
+    double t = x;
+    x = y;
+    y = t;
+}
+
+int main(void) {
+    double x = 1.5, y = 3.4;
+    dswap(x, y);
+    std::cout << x << " " << y << std::endl;
+    return 0;
+}
+```
+
+![rfhnbyrf](22.png)
 
 ### Задание 3 **(3)**
 
@@ -151,10 +173,22 @@ void foo() {
     std::cout << "Static  " << &S1[0] << ' ' << &S1[127] << ' ' << &S2[0] << ' ' << &S2[127] << std::endl;
     std::cout << "Local   " << &L1[0] << ' ' << &L1[127] << ' ' << &L2[0] << ' ' << &L2[127] << std::endl;
     std::cout << "Heap    " << &H1[0] << ' ' << &H1[127] << ' ' << &H2[0] << ' ' << &H2[127] << std::endl;
+	G1[0]++;
+	S1[0]++;
+	L1[0]++;
+	H1[0]++;
+	std::cout << G1[0] << ' ' << S1[0] << ' ' << H1[0] << ' ' << L1[0] << std::endl;
+	delete[] H1;
+	delete[] H2;
+}
+void bar() {
+	foo();
 }
 
 int main() {
     foo();
+	bar();
+	foo();
     return 0;
 }
 ```
