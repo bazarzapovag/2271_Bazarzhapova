@@ -9,12 +9,66 @@
 конструктор. Найдите размер одного объекта этого класса с
 использованием* **sizeof**.
 
+```
+#include <iostream>
+#include "box.hpp"
+
+int main(){
+    box a(10, 8, 5);
+    std::cout << sizeof(a) << std::endl;
+    return 0;
+}
+```
+```
+class box {
+    double lenght;
+    double width;
+    double height;
+public:
+    box(double l, double w, double h):
+	lenght(l), width(w), height(h) {
+}
+};
+```
+![картинка](01.png)
+
+
 ### Задание 2 **(2)**
 
 *Добавьте в класс методы для вычисления объема коробки и
 площади поверхности всех граней. Напишите программу, тестирующую
 работу методов. Проверьте, изменился ли размер одного объекта этого
 класса. Объясните результат*
+```
+class box {
+    double lenght;
+    double width;
+    double height;
+public:
+    box(double l, double w, double h):
+	lenght(l), width(w), height(h) {
+    }
+    double volume();
+    double surface();
+};
+
+double box::volume() {
+    return lenght * width * height;
+}
+```
+```
+#include <iostream>
+#include "box.hpp"
+
+int main(){
+    box a(10, 8, 5);
+    std::cout << "box volume = " << a.volume() << std::endl;
+    std::cout << "object size = " << sizeof(a) << std::endl;
+    return 0;
+}
+```
+![картинка](02.png)
+* методы не храняться внутри объекта
 
 ### Задание 3 **(2)**
 
