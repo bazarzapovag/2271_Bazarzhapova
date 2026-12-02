@@ -55,6 +55,10 @@ public:
 double box::volume() {
     return lenght * width * height;
 }
+
+double box::surface() {
+    return 2 * (length * width + lenght * height + width * height);
+}
 ```
 ```
 #include <iostream>
@@ -64,6 +68,7 @@ int main(){
     box a(10, 8, 5);
     std::cout << "box volume = " << a.volume() << std::endl;
     std::cout << "object size = " << sizeof(a) << std::endl;
+    std::cout << "box surface = " << a.surface() << std::endl;
     return 0;
 }
 ```
@@ -76,7 +81,50 @@ int main(){
 программу, для проверки работы методов, которая будет использовать
 оба объекта. Не забывайте, что объекты созданные в куче следует
 освобождать.*
+* успользуется указатель
+* объекты надо удалять
+```
+#include <iostream>
+#include "box.hpp"
 
+int main(){
+    box *a = new box(10, 8, 5);
+    box *b = new box(5, 7, 12);
+    if(a->volume() > b->volume()) {
+	std::cout << "box A greater than box B" << std::endl;
+    } else {
+	std::cout << "box B greater than box A" << std::endl;
+    }
+    std::cout << "summary surface = " << a->surface() + b->surface() << std::endl;
+    delete a;
+    delete b;
+    return 0;
+}
+```
+```
+class box {
+    double lenght;
+    double width;
+    double height;
+public:
+    box(double l, double w, double h):
+	lenght(l), width(w), height(h) {
+    }
+    double volume();
+    double surface();
+};
+
+double box::volume() {
+    return lenght * width * height;
+}
+
+double box::surface() {
+    return 2 * (lenght * width + lenght * height + width * height);
+}
+```
+
+![картинка](03.png)
+  
 
 ### Задание 4 **(2)**
 
