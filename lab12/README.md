@@ -57,7 +57,7 @@ double box::volume() {
 }
 
 double box::surface() {
-    return 2 * (length * width + lenght * height + width * height);
+    return 2 * (lenght * width + lenght * height + width * height);
 }
 ```
 ```
