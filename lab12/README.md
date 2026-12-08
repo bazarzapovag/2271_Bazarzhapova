@@ -73,7 +73,13 @@ int main(){
 }
 ```
 ![картинка](02.png)
-* методы не храняться внутри объекта
+
+Размер объекта остался неизменным 24 байта
+
+методы:
+* не храняться внутри объекта
+* лежат в отдельной области памяти
+* при вызове получают доступ к полям объекта через неявный указатель this
 
 ### Задание 3 **(2)**
 
@@ -132,12 +138,138 @@ double box::surface() {
 адресов всех четырех полей. Создайте три объекта этого класса в
 куче, в статической памяти и на стеке. Выведите адреса полей.
 Объясните результат.*
+```
+class box {
+    double length;
+    double width;
+    double height;
+public:
+    static int counter;
+
+    box(double l, double w, double h)
+        : length(l), width(w), height(h) {}
+
+    double volume()  const;
+    double surface() const;
+    void printAddresses() const;
+};
+
+int box::counter = 0;
+
+double box::volume() const {
+    return length * width * height;
+}
+
+double box::surface() const {
+    return 2 * (length * width + length * height + width * height);
+}
+
+void box::printAddresses() const {
+    std::cout << "  this             = " << static_cast<const void*>(this)   << '\n';
+    std::cout << "  &length          = " << static_cast<const void*>(&length)  << '\n';
+    std::cout << "  &width           = " << static_cast<const void*>(&width)   << '\n';
+    std::cout << "  &height          = " << static_cast<const void*>(&height)  << '\n';
+    std::cout << "  &counter (static)= " << static_cast<const void*>(&counter) << '\n';
+}
+```
+```
+#include <iostream>
+#include "box.hpp"
+
+box staticBox(1, 2, 3);
+
+int main() {
+   
+    box stackBox(4, 5, 6);
+    box* heapBox = new box(7, 8, 9);
+
+    std::cout << "static object (staticBox)\n";
+    staticBox.printAddresses();
+
+    std::cout << "\nstack object (stackBox)\n";
+    stackBox.printAddresses();
+
+    std::cout << "\nheap object (heapBox)\n";
+    heapBox->printAddresses();
+
+    delete heapBox;
+    return 0;
+}
+```
+![картинка](04.png)
+
+* &length, &width, &height  у каждого объекта свои адреса идут подряд с шагом 8 байт, this совпадает с &length
+* поля объекта хранятся начиная с адреса самого объектп у разных объектов эти адреса разные, т.к каждый объект лежит в своём месте памяти и хранит собственную копию полей
+  
+* &counter один и тот же адрес у всех трёх объектов. Статическое поле принадлежит не объекту, а всему классу, создаётся в единственном экземпляре при запуске программы и хранится в статической области памяти, поэтому оно не входит в sizeof(box))
+  
+* Адреса объектов лежат в разных диапазонах, ообъект staticBox и поле box::counter лежат в статической памяти поэтому их адреса рядом (разница 24 байта — как раз sizeof(box)). heapBox  в куче, чуть выше статической области, stackBox на стеке в самом «верхнем» диапазоне адресов (0x7fff...)
 
 ### Задание 5 **(2)**
 
 *Напишите программу, которая продемонстрирует разницу между
 присваиванием* ```x=y``` *и* ```*x=*y```.
+```
+class box {
+    double length;
+    double width;
+    double height;
+public:
+    box(double l, double w, double h)
+        : length(l), width(w), height(h) {}
 
+    double volume() const;
+    void print() const;
+};
+
+double box::volume() const {
+    return length * width * height;
+}
+
+void box::print() const {
+    std::cout << "(" << length << " x " << width << " x " << height
+              << "), volume = " << volume()
+              << ", this = " << static_cast<const void*>(this) << '\n';
+}
+```
+```
+#include <iostream>
+#include "box.hpp"
+
+int main() {                        
+    box* x1 = new box(1, 2, 3);
+    box* y1 = new box(10, 20, 30);
+                                       
+    std::cout << "  x1: "; x1->print();
+    std::cout << "  y1: "; y1->print();
+
+    x1 = y1;
+                                     
+    std::cout << "  x1: "; x1->print();
+    std::cout << "  y1: "; y1->print();
+    std::cout << "  x1 == y1 ? " << (x1 == y1 ? "yes" : "no") << '\n';
+                                                   
+    box* x2 = new box(1, 2, 3);
+    box* y2 = new box(10, 20, 30);
+                                        
+    std::cout << "  x2: "; x2->print();
+    std::cout << "  y2: "; y2->print();
+
+    *x2 = *y2;
+                                       
+    std::cout << "  x2: "; x2->print();
+    std::cout << "  y2: "; y2->print();
+    std::cout << "  *x2 == *y2 ? " << (x2 == y2 ? "yes" : "no") << '\n'; 
+
+
+    delete y1;
+    delete x2;
+    delete y2;
+
+    return 0;
+}
+```
+![картинка](05.png)
 
 ### Задание 6 **(3)**
 
@@ -156,6 +288,51 @@ private :
 * *работала инициализация* ```rational r = 3;```
 * *работала инициализация* ```rational r(-2, 3);```
 * *работала инициализация* ```rational t = r;```
+```
+class rational {
+private:
+    long long nom;
+    unsigned long long denom;
+
+public:
+    rational();         
+    rational(long long n);     
+    rational(long long n, unsigned long long d);  
+
+    void print() const;
+};
+
+rational::rational() : nom(0), denom(1) {}
+                                                                   
+rational::rational(long long n) : nom(n), denom(1) {}
+                                                    
+rational::rational(long long n, unsigned long long d) : nom(n), denom(d) {
+    if (denom == 0) denom = 1;  
+}
+
+void rational::print() const {
+    std::cout << nom << "/" << denom << '\n';
+}
+```
+```
+#include <iostream>
+#include "rational.hpp"
+
+int main() {
+    rational a;         
+    rational r = 3;     
+    rational s(-2, 3); 
+    rational t = r;    
+
+    std::cout << "a = "; a.print();
+    std::cout << "r = "; r.print();
+    std::cout << "s = "; s.print();
+    std::cout << "t = "; t.print();
+
+    return 0;
+}
+```
+  ![картинка](06.png)
 
 ### Задание 7 **(2)**
 
