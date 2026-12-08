@@ -346,16 +346,17 @@ int main() {
 ```
 class Point:
     def __init__(self, x, y):
-	self.x = x
-	self.y = y
+        self.x = x
+        self.y = y
     def __str__(self):
-	return '(' + str(self.x) + '; ' + str(self.y) + ')'
+        return f'({self.x}; {self.y})'
 
 a = Point(10, -3)
 b = Point(5, 6)
-print('A = ', a)
-print('B = ', b)
+print('A =', a)
+print('B =', b)
 ```
+![картинка](07.png)
 
 ### Задание 8 **(2)**
 
@@ -369,29 +370,28 @@ print('B = ', b)
 ```
 class Point:
     def __init__(self, x, y):
-		self.x = x
-		self.y = y
+        self.x = x
+        self.y = y
     def __str__(self):
-		return '(' + str(self.x) + '; ' + str(self.y) + ')'
+        return f'({self.x}; {self.y})'
 
 class Rectangle:
-	def __init__(self, tl, rd):
-		self.topleft = tl
-		self.rightdown = rd
-	def __str__(self):
-		return '|'+str(self.topleft)+'-'+str(self.rightdown)+'|'
+    def __init__(self, top_left, bottom_right):
+        self.top_left = top_left
+        self.bottom_right = bottom_right
+
+    def __str__(self):
+        return f'Rectangle[{self.top_left} .. {self.bottom_right}]'
 
 a = Point(10, -3)
 b = Point(5, 6)
-print(a.__dict__)
-print(b.__dict__)
-print(a.__class__)
-print(b.__class__)
-print('A = ', a)
-print('B = ', b)
-x = Rectangle(Point(10,0), Point(0,8))
+print('A =', a)
+print('B =', b)
+x = Rectangle(Point(10, 0), Point(0, 8))
 print(x)
 ```
+![картинка](08.png)
+
 
 ### Задание 9 **(2)**
 
@@ -400,6 +400,43 @@ print(x)
 определения класса, а в процессе работы программы.*
 
 *Проверьте работоспособность функции.*
+
+```
+class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def __str__(self):
+        return f'({self.x}; {self.y})'
+
+
+class Rectangle:
+    def __init__(self, topleft, bottomright):
+        self.topleft = topleft
+        self.bottomright = bottomright
+
+    def __str__(self):
+        return f'Rectangle[{self.topleft} .. {self.bottomright}]'
+
+
+def rectangle_area(self):
+    width = abs(self.bottomright.x - self.topleft.x)
+    height =abs(self.topleft.y - self.bottomright.y)
+    return width*height
+
+
+Rectangle.area = rectangle_area
+
+
+if __name__ == '__main__':
+    r = Rectangle(Point(1, 10), Point(8, 2))
+
+    print('R =', r)
+    print('area =', r.area())
+    print('area =', Rectangle.area(r))
+```
+![картинка](09.png)
 
 ### Задание 10 **(2)**
 
@@ -413,5 +450,54 @@ print(x)
 *Измените тип ранее созданного объекта класса* **Rectangle** *на* **Segment**.
 *Объект должен создаваться с типом* **Rectangle**, *а после изменить тип
 на* **Segment**.
+
+```
+class Rectangle:
+    def __init__(self, top_left, bottom_right):
+        self.top_left = top_left
+        self.bottom_right = bottom_right
+
+    def __str__(self):
+        return f'Rectangle[{self.top_left} .. {self.bottom_right}]'
+
+    def area(self):
+        width = abs(self.bottom_right.x - self.top_left.x)
+        height = abs(self.top_left.y - self.bottom_right.y)
+        return width * height
+
+
+class Segment:
+    def __init__(self, start, end):
+        self.start = start
+        self.end = end
+
+    def __str__(self):
+        return f'Segment[{self.start} .. {self.end}]'
+
+    def length(self):
+        dx = self.end.x - self.start.x
+        dy = self.end.y - self.start.y
+        return math.sqrt(dx * dx + dy * dy)
+
+
+if __name__ == '__main__':
+    obj = Rectangle(Point(1, 10), Point(8, 2))
+ 
+    print(' ', obj)
+    print('  area =', obj.area())           
+    obj.__class__ = Segment
+
+    obj.start = obj.top_left
+    obj.end = obj.bottom_right
+    del obj.top_left
+    del obj.bottom_right
+
+   
+    print(' ', obj)
+    print('  length =', obj.length())      
+
+```
+
+![картинка](10.png)
 
 *Проверьте работу методов до и после изменения типа.*
